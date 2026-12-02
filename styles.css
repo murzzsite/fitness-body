@@ -283,3 +283,6 @@ details[open]>div{animation:fadeUp .5s var(--ease)}
 .cookie[hidden]{display:none}
 .cookie a{text-decoration:underline}
 @media(max-width:480px){.cookie{flex-direction:column;align-items:stretch}}
+.goals{grid-template-columns:minmax(0,1fr)}
+.goal__t{min-width:0;overflow-wrap:break-word;hyphens:auto}
+html{overflow-x:clip}
