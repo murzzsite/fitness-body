@@ -155,6 +155,8 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/QPM3S2LB4K'
     if (p._gotcha) return;
     formOk.hidden = false;
     if (!p.name.trim() || p.phone.replace(/\D/g, '').length < 11) { formOk.textContent = 'Укажите имя и телефон полностью.'; return; }
+    if (!$('#fAgree').checked) { formOk.textContent = 'Отметьте согласие на обработку персональных данных.'; return; }
+    delete p.agree;
     btn.disabled = true; label.textContent = 'Отправляем...'; formOk.hidden = true;
     try {
       const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
@@ -165,6 +167,14 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/QPM3S2LB4K'
       formOk.hidden = false; formOk.textContent = 'Не получилось отправить. Напишите мне в Telegram или WhatsApp.';
     } finally { setTimeout(() => { label.textContent = orig; btn.disabled = false; }, 2500); }
   });
+
+  /* ---------- cookie bar ---------- */
+  (function () {
+    const bar = $('#cookieBar'); if (!bar) return;
+    let ok = false; try { ok = localStorage.getItem('cookieOk') === '1'; } catch (e) {}
+    if (!ok) bar.hidden = false;
+    $('#cookieOk').addEventListener('click', () => { bar.hidden = true; try { localStorage.setItem('cookieOk', '1'); } catch (e) {} });
+  })();
 
   /* ---------- GSAP layer ---------- */
   if (!hasGsap || reduce) return;
