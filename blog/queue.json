@@ -1,0 +1,39 @@
+{
+  "site": "https://murzzsite.github.io/fitness-body",
+  "updated": "2026-12-14",
+  "awaiting": [
+    {
+      "slug": "kak-nabrat-myshechnuyu-massu",
+      "path": "articles/kak-nabrat-myshechnuyu-massu.md",
+      "title": "Как набрать мышечную массу и не обрасти жиром",
+      "description": "Набор мышечной массы без лишнего жира: как устроить питание, тренировки и отдых, какие замеры делать и какие ошибки тормозят результат.",
+      "reading_time": "4 мин чтения",
+      "preview_url": "https://murzzsite.github.io/fitness-body/blog/preview/f87bb19e1c43/kak-nabrat-myshechnuyu-massu/"
+    },
+    {
+      "slug": "kak-vernut-formu-posle-rodov",
+      "path": "articles/kak-vernut-formu-posle-rodov.md",
+      "title": "Как вернуть форму после родов без спешки и жёстких диет",
+      "description": "Как мягко вернуться к тренировкам после родов: разрешение врача, первые шаги, питание без жёстких диет и план, который помещается в день с ребёнком.",
+      "reading_time": "4 мин чтения",
+      "preview_url": "https://murzzsite.github.io/fitness-body/blog/preview/684cbb3f2d3e/kak-vernut-formu-posle-rodov/"
+    },
+    {
+      "slug": "pochemu-ves-stoit-na-meste",
+      "path": "articles/pochemu-ves-stoit-na-meste.md",
+      "title": "Почему вес стоит на месте, хотя вы стараетесь",
+      "description": "Тренируетесь и следите за едой, а вес не меняется. Что проверить по очереди: питание, нагрузку, сон, анализы и то, чем измеряете прогресс.",
+      "reading_time": "4 мин чтения",
+      "preview_url": "https://murzzsite.github.io/fitness-body/blog/preview/0e863cb41fba/pochemu-ves-stoit-na-meste/"
+    }
+  ],
+  "scheduled": [],
+  "published": [
+    {
+      "slug": "onlajn-trener-dlya-pohudeniya",
+      "title": "Онлайн фитнес-тренер для похудения: как это выглядит на практике",
+      "url": "https://murzzsite.github.io/fitness-body/blog/onlajn-trener-dlya-pohudeniya/",
+      "date": "2026-12-04"
+    }
+  ]
+}
