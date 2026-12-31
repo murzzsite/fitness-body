@@ -170,24 +170,82 @@ function withChecklistSource(lead) {
     e.target.value = out;
   }));
   const form = $('#leadForm'), formOk = $('#formOk');
-  form.addEventListener('submit', async e => {
+  let leadPending = false;
+  const leadFeedback = document.getElementById('formOk');
+  function showLeadStatus(message, field, fallback) {
+    if (!leadFeedback) return;
+    leadFeedback.hidden = !message;
+    leadFeedback.textContent = message;
+    if (fallback) {
+      const link = document.createElement('a');
+      link.href = fallback.href;
+      link.textContent = fallback.label;
+      link.style.cssText = 'display:inline-block;padding:8px 0;color:inherit;text-decoration:underline;text-underline-offset:3px';
+      if (link.protocol === 'https:') {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      leadFeedback.append(document.createElement('br'), link);
+    }
+    if (field) {
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
+  }
+  form?.addEventListener('input', e => {
+    e.target.removeAttribute('aria-invalid');
+    if (!leadPending) showLeadStatus('');
+  });
+  form?.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = $('button[type="submit"]', form), label = $('span', btn), orig = label.textContent;
-    const p = {}; new FormData(form).forEach((v, k) => { p[k] = v; });
-    if (p._gotcha) return;
-    formOk.hidden = false;
-    if (!p.name.trim() || p.phone.replace(/\D/g, '').length < 11) { formOk.textContent = 'Укажите имя и телефон полностью.'; return; }
-    if (!$('#fAgree').checked) { formOk.textContent = 'Отметьте согласие на обработку персональных данных.'; return; }
-    delete p.agree;
-    btn.disabled = true; label.textContent = 'Отправляем...'; formOk.hidden = true;
+    if (leadPending) return;
+    const btn = form.querySelector('button[type="submit"]');
+    const label = $('span', btn);
+    const orig = label.textContent;
+    const payload = Object.fromEntries(new FormData(form));
+    if (payload._gotcha) return;
+    const fields = form.elements;
+    const contact = (payload.phone || '').trim();
+    const digits = contact.replace(/\D/g, '');
+    const validPhone = /^[+\d][\d ()-]*$/.test(contact) && digits.length === 11;
+    payload.name = (payload.name || '').trim();
+    if (!payload.name) return showLeadStatus('Укажите, как к вам обращаться.', fields.namedItem('name'));
+    if (!validPhone) return showLeadStatus('Укажите номер телефона полностью.', fields.namedItem('phone'));
+    payload.phone = contact;
+    if (!fields.namedItem('agree').checked) {
+      return showLeadStatus('Для отправки заявки отметьте согласие на обработку персональных данных.', fields.namedItem('agree'));
+    }
+    delete payload.agree;
+    leadPending = true;
+    btn.disabled = true;
+    label.textContent = 'Отправляем…';
+    showLeadStatus('');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
     try {
-      const r = await fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withChecklistSource(p)) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      form.reset(); formOk.hidden = false;
-      formOk.textContent = 'Заявка отправлена. Я свяжусь с вами в ближайшее время.';
-    } catch (err) {
-      formOk.hidden = false; formOk.textContent = 'Не получилось отправить. Напишите мне в Telegram или WhatsApp.';
-    } finally { setTimeout(() => { label.textContent = orig; btn.disabled = false; }, 2500); }
+
+      const response = await fetch(LEAD_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify(withChecklistSource(payload)),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+    } catch (error) {
+      const message = error.name === 'AbortError'
+        ? 'Сервер не подтвердил получение заявки. Введённые данные остались в форме.'
+        : 'Не удалось подтвердить отправку. Данные остались в форме. Попробуйте ещё раз.';
+      showLeadStatus(message, null, { href: 'https://t.me/aleksandr_fitnesonlain', label: 'Написать в Telegram' });
+      return;
+    } finally {
+      clearTimeout(timeout);
+      leadPending = false;
+      label.textContent = orig;
+      btn.disabled = false;
+    }
+    form.reset();
+
+    showLeadStatus('Заявка отправлена. Я свяжусь с вами в ближайшее время.');
   });
 
   /* ---------- cookie bar ---------- */
