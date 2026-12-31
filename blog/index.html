@@ -21,7 +21,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fitness-body/styles.css?v=20261202">
 <link rel="stylesheet" href="/fitness-body/blog/blog.css">
-<link rel="stylesheet" href="/fitness-body/blog/blog.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Блог - Александр Щедрин","url":"https://murzzsite.github.io/fitness-body/blog/","blogPost":[{"@type":"BlogPosting","headline":"Как набрать мышечную массу и не обрасти жиром","url":"https://murzzsite.github.io/fitness-body/blog/kak-nabrat-myshechnuyu-massu/","datePublished":"2026-12-31"},{"@type":"BlogPosting","headline":"Онлайн фитнес-тренер для похудения: как это выглядит на практике","url":"https://murzzsite.github.io/fitness-body/blog/onlajn-trener-dlya-pohudeniya/","datePublished":"2026-12-04"}]}</script>
 </head>
 <body class="b-page">
@@ -76,7 +75,41 @@
     </div>
   </div>
 </footer>
-<script src="/fitness-body/script.js" defer></script>
+<script data-blog-nav>
+(() => {
+  const year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+  const button = document.getElementById('burger');
+  const nav = document.getElementById('nav');
+  if (!button || !nav) return;
+  button.setAttribute('aria-controls', nav.id);
+  if (!button.hasAttribute('aria-label') && !button.textContent.trim()) button.setAttribute('aria-label', 'Меню');
+  const head = document.getElementById('header');
+  const update = () => head?.classList.toggle('scrolled', window.scrollY > 8 || nav.classList.contains('is-open'));
+  window.addEventListener('scroll', update, {passive: true});
+  function show(open) {
+    nav.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.classList.toggle('is-open', open);
+    update();
+  }
+  const opened = () => button.getAttribute('aria-expanded') === 'true';
+  button.addEventListener('click', () => show(!opened()));
+  document.addEventListener('click', e => {
+    if (!opened() || button.contains(e.target)) return;
+    if (!nav.contains(e.target) || e.target.closest('a')) show(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && opened()) {
+      show(false);
+      button.focus();
+    }
+  });
+  window.addEventListener('pageshow', () => show(false));
+  window.addEventListener('resize', () => { if (opened() && !button.offsetWidth) show(false); });
+  show(false);
+})();
+</script>
 <!-- Yandex.Metrika counter --><script src="/fitness-body/analytics-consent.js" defer data-hit></script><!-- /Yandex.Metrika counter -->
 
 </body>
